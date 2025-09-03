@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Log Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body>
+  <h1>Log Dashboard</h1>
+  <div id="tps" style="width:600px;height:400px"></div>
+  <script>
+    const defaults = {{ defaults | safe }};
+    const tpsChart = echarts.init(document.getElementById('tps'));
+    tpsChart.setOption({ xAxis: { type: 'time' }, yAxis: {}, series: [{ type: 'line', data: [] }] });
+    const now = new Date();
+    const from = new Date(now.getTime() - 60000).toISOString();
+    const to = now.toISOString();
+    fetch(`/dash/api/series/tps?from=${from}&to=${to}`)
+      .then(r => r.json())
+      .then(d => tpsChart.setOption({ series: [{ data: d.points.map(p => [p.ts, p.value]) }] }));
+    const evt = new EventSource('/dash/stream');
+    evt.onmessage = e => {
+      const data = JSON.parse(e.data);
+      // handle streaming metrics
+    };
+  </script>
+</body>
+</html>
